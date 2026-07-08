@@ -20,6 +20,7 @@ def main():
     cpu.load_rom(rom_path)
 
     clock = pygame.time.Clock()
+    timer_accumulator = 0
 
     while True:
         for event in pygame.event.get():
@@ -32,7 +33,10 @@ def main():
 
         keyboard.update()
         cpu.step()
-        clock.tick(600)
+        timer_accumulator += clock.tick(600)
+        while timer_accumulator >= 1000 / 60:
+            cpu.tick_timers()
+            timer_accumulator -= 1000 / 60
 
 if __name__ == "__main__":
     main()

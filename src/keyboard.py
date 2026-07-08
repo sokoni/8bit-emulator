@@ -17,11 +17,16 @@ class Keyboard:
             self.keys[value] = 1 if pressed[key] else 0
 
     def is_key_pressed(self, key_code):
+        if key_code < 0 or key_code >= len(self.keys):
+            return False
         return self.keys[key_code] == 1
 
     def wait_for_key(self):
         while True:
             for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    raise SystemExit
                 if event.type == pygame.KEYDOWN:
                     if event.key in KEY_MAP:
                         return KEY_MAP[event.key]
+            pygame.time.wait(10)

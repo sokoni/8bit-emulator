@@ -40,6 +40,10 @@ class Chip8CPU:
     def load_rom(self, rom_path):
         with open(rom_path, "rb") as f:
             rom = f.read()
+
+        if len(rom) > len(self.memory) - 0x200:
+            raise ValueError("ROM is too large to fit in CHIP-8 memory")
+
         for index, byte in enumerate(rom):
             self.memory[0x200 + index] = byte
 
@@ -49,12 +53,15 @@ class Chip8CPU:
         self.pc += 2
         self.execute(opcode)
 
+    def tick_timers(self):
         if self.delay_timer > 0:
             self.delay_timer -= 1
 
         if self.sound_timer > 0:
-            self.sound_timer -= 1
             self.sound.beep()
+            self.sound_timer -= 1
+            if self.sound_timer == 0:
+                self.sound.stop()
 
     # Opcode execution
     def execute(self, opcode):
@@ -96,13 +103,13 @@ class Chip8CPU:
                         self.V[0xF] = 1 if total > 255 else 0
                         self.V[x] = total & 0xFF
                     case 0x5:
-                        self.V[0xF] = 1 if self.V[x] > self.V[y] else 0
+                        self.V[0xF] = 1 if self.V[x] >= self.V[y] else 0
                         self.V[x] = (self.V[x] - self.V[y]) & 0xFF
                     case 0x6:
                         self.V[0xF] = self.V[x] & 1
                         self.V[x] >>= 1
                     case 0x7:
-                        self.V[0xF] = 1 if self.V[y] > self.V[x] else 0
+                        self.V[0xF] = 1 if self.V[y] >= self.V[x] else 0
                         self.V[x] = (self.V[y] - self.V[x]) & 0xFF
                     case 0xE:
                         self.V[0xF] = (self.V[x] >> 7) & 1

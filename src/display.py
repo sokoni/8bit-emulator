@@ -11,7 +11,7 @@ class Display:
 
     def clear(self):
         self.gfx = [[0] * self.width for _ in range(self.height)]
-        pygame.display.flip()
+        self.render()
 
     def draw(self, x, y, I, n, memory):
         collision = 0
